@@ -1,47 +1,76 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e9e9e4"><meta name="description" content="VYBE Tower — интерактивный концепт премиальной резиденции в Дубае. Исследуйте здание, этажи и планировки в 3D.">
-<title>VYBE TOWER — Dubai Residences</title><link rel="stylesheet" href="./style-v2.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161712">
+<meta name="description" content="Burj Al Waha — an interactive cinematic residence experience. Explore residences, penthouse and arrival.">
+<title>Burj Al Waha — Residences</title>
+<link rel="preload" href="visual-tower.webp" as="image">
+<link rel="stylesheet" href="cinematic.css">
 </head>
 <body>
-<div class="app" id="app">
-<header>
-<a class="brand" href="./" aria-label="VYBE TOWER, главная"><span class="logo">V<span>.</span></span><span class="brandtext">VYBE <strong>TOWER</strong><small>DUBAI RESIDENCES</small></span></a>
-<nav aria-label="Режим просмотра"><button class="nav active" data-view="tower">Здание</button><button class="nav" data-view="plan">Планировка</button><button class="nav" data-view="room">Интерьер</button></nav>
-<div class="header-right"><span class="concept">NEXORA STUDIO</span><button id="theme" class="icon-btn theme" aria-label="Переключить день и ночь" title="День / ночь">☀ <span>День</span></button></div>
-</header>
-<main id="stage">
-<div class="atmosphere"></div><canvas id="scene" aria-label="Интерактивная трёхмерная модель резиденции"></canvas>
-<div class="grid-horizon"></div>
-<div class="top-caption"><span class="status-dot"></span> ИНТЕРАКТИВНАЯ ВИЗУАЛИЗАЦИЯ</div>
-<aside class="intro">
-<p class="eyebrow"><span class="line"></span> 25°12' N &nbsp; / &nbsp; DUBAI, UAE</p>
-<h1 id="hero-title">A new<br>perspective<span>.</span></h1>
-<p id="hero-copy">Выше привычного. Исследуйте архитектуру будущего и найдите пространство, которое станет вашим.</p>
-<div class="intro-stats"><div><strong>26</strong><span>ЭТАЖЕЙ</span></div><div><strong>3</strong><span>ТИПА РЕЗИДЕНЦИЙ</span></div></div>
-<button id="explore" class="outline">Исследовать резиденции <span>↗</span></button>
-</aside>
-<div id="floor-label" class="floor-marker"><span class="marker-line"></span><span id="floor-marker-text">ЭТАЖ 18</span></div>
-<div id="room-markers" aria-label="Комнаты"></div>
-<aside class="panel" aria-label="Конфигуратор">
-<div class="panel-header"><span class="eyebrow">ВАША РЕЗИДЕНЦИЯ</span><span class="panel-index" id="step">01 / 03</span></div>
-<div id="floor-picker">
-<div class="floor-title"><div><span class="sub-label">ВЫБРАННЫЙ ЭТАЖ</span><strong id="floor-number">18</strong></div><div class="floor-buttons"><button id="floor-up" aria-label="Этаж выше">＋</button><button id="floor-down" aria-label="Этаж ниже">−</button></div></div>
-<input type="range" id="floor" min="1" max="26" value="18" aria-label="Выберите этаж"><div class="range-labels"><span>01</span><span>26</span></div>
-</div>
-<div class="res-select"><span class="sub-label">ТИП РЕЗИДЕНЦИИ</span><div class="unit-types" id="units"><button data-unit="0">1 спальня</button><button class="selected" data-unit="1">2 спальни</button><button data-unit="2">3 спальни</button></div></div>
-<div class="residence-info"><span id="unit-name">The Horizon</span><h2 id="unit-id">R.1802</h2><p id="unit-desc">Просторная резиденция с панорамными окнами и террасой.</p><div class="metrics"><div><strong id="area">128 <small>м²</small></strong><span>ПЛОЩАДЬ</span></div><div><strong id="bedrooms">2</strong><span>СПАЛЬНИ</span></div><div><strong id="bathrooms">2</strong><span>ВАННЫЕ</span></div></div><div class="price"><span>КОНЦЕПТНАЯ СТОИМОСТЬ</span><strong id="price">AED 3.42M</strong></div></div>
-<div id="room-info" hidden><span class="sub-label">ВЫБРАННАЯ КОМНАТА</span><h2 id="room-name"></h2><p id="room-desc"></p><div id="room-list"></div></div>
-<button class="primary" id="next-view">Смотреть планировку <span>↗</span></button>
-<button class="secondary" id="save">Сохранить параметры <span>↓</span></button>
-</aside>
-<div class="bottom-tools"><div class="controls"><button id="zoom-in" aria-label="Приблизить" title="Приблизить">＋</button><button id="zoom-out" aria-label="Отдалить" title="Отдалить">−</button><button id="reset" aria-label="Сбросить вид" title="Сбросить вид">⟲</button><button id="rotate" aria-label="Автовращение" title="Автовращение">▶</button></div><p><strong id="hint">Перетаскивайте, чтобы вращать</strong><span> · </span><span>Масштаб — прокрутка / щипок</span></p></div>
-<div id="webgl-error" hidden>3D-графика недоступна на этом устройстве. Проверьте поддержку WebGL в браузере.</div>
+<main id="experience" class="experience" data-mode="tower">
+  <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+  <div class="shade" aria-hidden="true"></div>
+  <header class="header">
+    <button class="brand" id="home" aria-label="Return to the tower"><b>BURJ AL WAHA</b><span id="brand-sub">DUBAI HILLS • GOLF VIEW</span></button>
+    <nav aria-label="Explore the property">
+      <button data-nav="residence" aria-pressed="true" class="active">Residences</button>
+      <button data-nav="penthouse" aria-pressed="false">Penthouse</button>
+      <button data-nav="arrival" aria-pressed="false">Arrival</button>
+    </nav>
+    <button class="book" data-book>Book a viewing</button>
+  </header>
+  <section class="scene" id="scene" aria-label="Architectural view">
+    <img id="scene-image" class="scene-image" src="visual-tower.webp" alt="Burj Al Waha exterior overlooking Dubai at sunset" draggable="false">
+    <img id="night-image" class="scene-image" alt="" aria-hidden="true" draggable="false">
+    <video id="transition" class="transition" muted playsinline preload="none" aria-hidden="true"></video>
+    <div class="scene-vignette" aria-hidden="true"></div>
+    <button class="tower-hit" id="tower-hit" aria-label="Explore the residences"><span>Explore residences <i>↗</i></span></button>
+    <div class="floor-select" id="floor-select" hidden>
+      <button type="button" class="floor-toggle" id="floor-toggle" aria-expanded="false" aria-controls="floor-menu"><span>Choose a floor</span><strong id="floor-value">11B⌄</strong></button>
+      <div id="floor-menu" class="floor-menu" hidden>
+        <span class="menu-caption">CHOOSE A FLOOR</span>
+        <button data-floor="PH20" data-category="penthouse"><span>Penthouse</span><small>18–20</small></button>
+        <button data-floor="PH20" data-category="penthouse" class="sub"><span>PH 20 &nbsp; The Crown</span><small>20</small></button>
+        <button data-floor="18B" data-category="residence" class="sub"><span>18B &nbsp; The Horizon</span><small>18</small></button>
+        <button data-floor="11B" data-category="residence" class="sub"><span>11B &nbsp; The Sky Diwan</span><small>11</small></button>
+        <button data-floor="8B" data-category="residence"><span>Residences B</span><small>3–17</small></button>
+        <button data-floor="5A" data-category="residence"><span>Residences A</span><small>3–17</small></button>
+        <button data-floor="Arrival" data-category="arrival"><span>Lobby</span><small>G</small></button>
+      </div>
+    </div>
+    <div id="hotspots" class="hotspots" aria-label="Explore rooms"></div>
+  </section>
+  <div class="bottom" id="bottom">
+    <div class="arrival-info" id="arrival-info" hidden><div class="arrival-heading"><div><span class="micro">ARRIVAL</span><h1>Arrival <small>Burj Al Waha</small></h1></div></div><div class="arrival-cards" id="arrival-cards"></div></div>
+    <div class="time-controls" id="time-controls" hidden>
+      <output for="daylight" id="time-label">5:15 PM</output>
+      <div class="time-pill"><button id="sun" aria-label="Daylight">☀</button><input id="daylight" type="range" min="0" max="100" value="0" aria-label="Time of day"><button id="moon" aria-label="Night">☾</button></div>
+    </div>
+    <div class="tower-bottom" id="tower-bottom"><button id="explore" class="quiet-action">Explore residences <span>↗</span></button></div>
+  </div>
+  <footer><button id="reset-view" class="footer-btn">Overview</button><span>CONCEPT EXPERIENCE</span><a href="model.html">3D model ↗</a></footer>
 </main>
-<footer><span>© 2026 VYBE TOWER</span><span>Визуальный концепт · Не является реальным объектом продажи</span><span>DESIGNED BY <b>NEXORA</b></span></footer>
-</div>
-<div id="toast" role="status"></div>
-<script src="./scene-v4.js"></script><script src="./app.js"></script>
-</body></html>
+<dialog id="room-dialog" class="room-dialog" aria-labelledby="room-title">
+  <div class="room-photo" id="room-photo">
+    <img id="room-image" alt="" draggable="false">
+    <img id="room-alt" alt="" draggable="false" aria-hidden="true">
+    <div class="compass" aria-hidden="true"><div class="compass-disc" id="compass-disc"><span></span></div><div><b id="angle">90°</b><small>DRAG TO EXPLORE</small></div></div>
+    <button class="close" id="room-close" aria-label="Close room">×</button>
+    <button class="angle-arrow previous" id="angle-prev" aria-label="Previous view">‹</button><button class="angle-arrow next" id="angle-next" aria-label="Next view">›</button>
+    <span class="photo-caption" id="photo-caption" hidden>Floor plan detail</span>
+  </div>
+  <div class="room-footer"><div><div id="room-kicker" class="micro"></div><div class="room-line"><h2 id="room-title"></h2><p id="room-description"></p></div></div><button class="book" data-book>Book a viewing</button></div>
+  <div class="room-navigation"><button id="prev-room">← Previous space</button><span id="room-counter"></span><button id="next-room">Next space →</button></div>
+</dialog>
+<dialog id="book-dialog" class="book-dialog" aria-labelledby="book-title">
+  <button class="close" id="book-close" aria-label="Close booking">×</button>
+  <p class="micro">BURJ AL WAHA</p><h2 id="book-title">Book a viewing</h2>
+  <p>This is a concept experience. Save your viewing preferences to share with your property representative. No request is sent from this demo.</p>
+  <form id="book-form"><label>Name<input name="name" required autocomplete="name" placeholder="Your name"></label><label>Contact<input name="contact" required autocomplete="email" placeholder="Email or phone"></label><label>Viewing preference<select name="viewing"><option>In-person viewing</option><option>Online presentation</option></select></label><div class="booking-summary" id="booking-summary"></div><button class="book" type="submit">Save viewing details</button></form>
+</dialog>
+<script src="cinematic.js" defer></script>
+</body>
+</html>
