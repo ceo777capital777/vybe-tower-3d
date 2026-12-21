@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161712">
+<meta name="description" content="Burj Al Waha — an interactive cinematic residence experience. Смотреть резиденции, penthouse and arrival.">
+<title>Burj Al Waha — Виртуальный тур</title>
+<link rel="preload" href="visual-tower.webp?v=2" as="image">
+<link rel="stylesheet" href="cinematic.css?v=3">
+</head>
+<body>
+<main id="experience" class="experience" data-mode="tower">
+  <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+  <div class="shade" aria-hidden="true"></div>
+  <header class="header">
+    <a class="brand" href="index.html" aria-label="Вернуться на сайт"><b>BURJ AL WAHA</b><span id="brand-sub">DUBAI • PRIVATE RESIDENCES</span></a>
+    <nav aria-label="Исследовать объект">
+      <button data-nav="residence" aria-pressed="true" class="active">Residences</button>
+      <button data-nav="penthouse" aria-pressed="false">Penthouse</button>
+      <button data-nav="lobby" aria-pressed="false">Lobby</button>
+      <button data-nav="arrival" aria-pressed="false">Arrival</button>
+    </nav>
+    <button class="book" data-book>Запрос на просмотр</button>
+  </header>
+  <section class="scene" id="scene" aria-label="Architectural view">
+    <img id="scene-image" class="scene-image" src="visual-tower.webp?v=2" alt="Burj Al Waha exterior overlooking Dubai at sunset" draggable="false">
+    <img id="night-image" class="scene-image" alt="" aria-hidden="true" draggable="false">
+    <video id="transition" class="transition" muted playsinline preload="none" aria-hidden="true"></video>
+    <div class="scene-vignette" aria-hidden="true"></div>
+    <button class="tower-hit" id="tower-hit" aria-label="Смотреть резиденции"><span>Смотреть резиденции <i>↗</i></span></button>
+    <div class="floor-select" id="floor-select" hidden>
+      <button type="button" class="floor-toggle" id="floor-toggle" aria-expanded="false" aria-controls="floor-menu"><span>Выбрать пространство</span><strong id="floor-value">11B⌄</strong></button>
+      <div id="floor-menu" class="floor-menu" hidden>
+        <span class="menu-caption">PRIVATE RESIDENCES</span>
+        <button data-unit="5A"><span>5A · The Garden</span><small>5</small></button>
+        <button data-unit="8B"><span>8B · The Terrace</span><small>8</small></button>
+        <button data-unit="11B"><span>11B · Sky Diwan</span><small>11</small></button>
+        <button data-unit="18B"><span>18B · The Horizon</span><small>18</small></button>
+        <button data-unit="PH20"><span>PH20 · The Crown</span><small>20</small></button>
+        <span class="menu-caption">ARRIVAL</span>
+        <button data-unit="lobby"><span>Lobby · Холл</span><small>G</small></button>
+        <button data-unit="arrival"><span>Arrival · Вход</span><small>G</small></button>
+      </div>
+    </div>
+    <div id="hotspots" class="hotspots" aria-label="Комнаты и зоны"></div>
+  </section>
+  <div class="bottom" id="bottom">
+    <div class="space-bar" id="space-bar" hidden>
+      <div class="space-summary"><span class="micro" id="space-label"></span><h1 id="space-title"></h1><p id="space-description"></p></div>
+      <div class="space-rooms" id="space-rooms" aria-label="Выбрать комнату"></div>
+      <div class="time-controls" id="time-controls" hidden>
+        <output for="daylight" id="time-label">17:15</output>
+        <div class="time-pill"><button id="sun" aria-label="День">☀</button><input id="daylight" type="range" min="0" max="100" value="0" aria-label="Время суток"><button id="moon" aria-label="Ночь">☾</button></div>
+      </div>
+    </div>
+    <div class="tower-bottom" id="tower-bottom"><button id="explore" class="quiet-action">Смотреть резиденции <span>↗</span></button></div>
+  </div>
+  <footer><a class="footer-btn" href="index.html#residences">← Каталог</a><button id="reset-view" class="footer-btn">Обзор здания</button><a href="index.html#about">Об объекте ↗</a></footer>
+</main>
+<dialog id="room-dialog" class="room-dialog" aria-labelledby="room-title">
+  <div class="room-photo" id="room-photo">
+    <img id="room-image" alt="" draggable="false">
+    <img id="room-alt" alt="" draggable="false" aria-hidden="true">
+    <div class="compass" aria-hidden="true"><div class="compass-disc" id="compass-disc"><span></span></div><div><b id="angle">90°</b><small>СМЕНИТЬ РАКУРС</small></div></div>
+    <button class="close" id="room-close" aria-label="Закрыть комнату">×</button>
+    <button class="angle-arrow previous" id="angle-prev" aria-label="Предыдущий ракурс">‹</button><button class="angle-arrow next" id="angle-next" aria-label="Следующий ракурс">›</button>
+    <span class="photo-caption" id="photo-caption" hidden>Деталь планировки</span>
+  </div>
+  <div class="room-footer"><div><div id="room-kicker" class="micro"></div><div class="room-line"><h2 id="room-title"></h2><p id="room-description"></p></div></div><button class="book" data-book>Запрос на просмотр</button></div>
+  <div class="room-navigation"><button id="prev-room">← Предыдущая зона</button><span id="room-counter"></span><button id="next-room">Следующая зона →</button></div>
+</dialog>
+<dialog id="book-dialog" class="book-dialog" aria-labelledby="book-title">
+  <button class="close" id="book-close" aria-label="Закрыть запрос">×</button>
+  <p class="micro">BURJ AL WAHA</p><h2 id="book-title">Запрос на просмотр</h2>
+  <p>Это визуальный концепт. Сохраните параметры просмотра для обсуждения. Данные не отправляются.</p>
+  <form id="book-form"><label>Имя<input name="name" required autocomplete="name" placeholder="Ваше имя"></label><label>Контакт<input name="contact" required placeholder="Телефон или email"></label><label>Формат просмотра<select name="viewing"><option>Личный просмотр</option><option>Онлайн-презентация</option></select></label><div class="booking-summary" id="booking-summary"></div><button class="book" type="submit">Сохранить параметры</button></form>
+</dialog>
+<script src="tour.js?v=1" defer></script>
+</body>
+</html>
