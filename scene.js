@@ -1,22 +1,25 @@
 /* VYBE — self-contained WebGL architectural renderer. Original procedural geometry. */
 (function(){
 'use strict';
-const canvas=document.getElementById('scene'),gl=canvas.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});
-if(!gl){document.getElementById('webgl-error').hidden=false;return}
+let canvas=document.getElementById('scene'),gl=null,ctx=null;
+try{gl=canvas.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false})}catch(e){}
+if(!gl){ctx=canvas.getContext('2d');if(!ctx){const next=canvas.cloneNode();canvas.replaceWith(next);canvas=next;ctx=canvas.getContext('2d')}if(!ctx){document.getElementById('webgl-error').hidden=false;return}}
 const V=(x,y,z)=>[x,y,z],add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,n)=>a.map(v=>v*n),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(...a)||1)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rgb=(hex)=>{let n=parseInt(hex.replace('#',''),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]};
 const shader=(type,source)=>{let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};
-const prog=gl.createProgram();
+let prog,buffer;const loc={};
+if(gl){prog=gl.createProgram();
 gl.attachShader(prog,shader(gl.VERTEX_SHADER,'attribute vec3 aPos,aNormal,aColor;attribute float aGlow;uniform vec3 uEye,uRight,uUp,uForward;uniform vec2 uSize;varying vec3 vPos,vNormal,vColor;varying float vGlow,vDepth;void main(){vec3 p=aPos-uEye;float d=dot(p,uForward);gl_Position=vec4(dot(p,uRight)/uSize.x,dot(p,uUp)/uSize.y,(d-2.0)/150.0*2.0-1.0,1.0);vPos=aPos;vNormal=aNormal;vColor=aColor;vGlow=aGlow;vDepth=d;}'));
 gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 vPos,vNormal,vColor;varying float vGlow,vDepth;uniform float uNight,uCity;uniform vec3 uEye;void main(){vec3 n=normalize(vNormal);vec3 l=normalize(vec3(-0.65,0.9,0.55));float d=max(0.0,dot(n,l));float diffuse=0.76+0.34*d;vec3 day=vColor*diffuse;vec3 night=vColor*vec3(0.37,0.49,0.58)*(0.65+0.45*d);vec3 col=mix(day,night,uNight);col=mix(col,vec3(1.,0.78,0.43),clamp(vGlow*(0.2+0.8*uNight),0.,1.));float fog=clamp((vDepth-55.)/68.,0.,0.82)*uCity;vec3 fogColor=mix(vec3(0.71,0.78,0.77),vec3(0.14,0.24,0.29),uNight);col=mix(col,fogColor,fog);gl_FragColor=vec4(col,1.);}'));
 gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
-const loc={};['aPos','aNormal','aColor','aGlow'].forEach(n=>loc[n]=gl.getAttribLocation(prog,n));['uEye','uRight','uUp','uForward','uSize','uNight','uCity'].forEach(n=>loc[n]=gl.getUniformLocation(prog,n));
-const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);for(const [n,size,offset] of [['aPos',3,0],['aNormal',3,3],['aColor',3,6],['aGlow',1,9]]){gl.enableVertexAttribArray(loc[n]);gl.vertexAttribPointer(loc[n],size,gl.FLOAT,false,40,offset*4)}
-gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(0,0,0,0);
-let vertices=[],count=0,scene='tower',floor=18,unit=1,selectedRoom='living',night=0,nightGoal=0,auto=false,rooms=[],cam={az:.66,el:.15,scale:18.8,target:[0,14.4,0]},goal={...cam,target:[...cam.target]},basis={},size={w:1,h:1},nightMode=false;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+['aPos','aNormal','aColor','aGlow'].forEach(n=>loc[n]=gl.getAttribLocation(prog,n));['uEye','uRight','uUp','uForward','uSize','uNight','uCity'].forEach(n=>loc[n]=gl.getUniformLocation(prog,n));
+buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);for(const [n,size,offset] of [['aPos',3,0],['aNormal',3,3],['aColor',3,6],['aGlow',1,9]]){gl.enableVertexAttribArray(loc[n]);gl.vertexAttribPointer(loc[n],size,gl.FLOAT,false,40,offset*4)}
+gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(0,0,0,0);}
+let vertices=[],polys=[],dirty=true,lastFrame="",count=0,scene='tower',floor=18,unit=1,selectedRoom='living',night=0,nightGoal=0,auto=false,rooms=[],cam={az:.66,el:.15,scale:18.8,target:[0,14.4,0]},goal={...cam,target:[...cam.target]},basis={},size={w:1,h:1},nightMode=false;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seed=1;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-function tri(a,b,c,co,g=0,n=null){const color=typeof co==='string'?rgb(co):co,normal=n||norm(cross(sub(b,a),sub(c,a)));for(const p of [a,b,c])vertices.push(...p,...normal,...color,g)}
-function quad(a,b,c,d,co,g=0,n=null){tri(a,b,c,co,g,n);tri(a,c,d,co,g,n)}
+function poly(points,co,g,n){const color=typeof co==='string'?rgb(co):co,normal=n||norm(cross(sub(points[1],points[0]),sub(points[2],points[0])));let center=[0,0,0];for(const p of points)center=add(center,p);center=mul(center,1/points.length);polys.push({points,color,normal,center,glow:g,light:Math.max(0,dot(normal,norm([-.65,.9,.55])))})}
+function tri(a,b,c,co,g=0,n=null){if(ctx){poly([a,b,c],co,g,n);return}const color=typeof co==='string'?rgb(co):co,normal=n||norm(cross(sub(b,a),sub(c,a)));for(const p of [a,b,c])vertices.push(...p,...normal,...color,g)}
+function quad(a,b,c,d,co,g=0,n=null){if(ctx){poly([a,b,c,d],co,g,n);return}tri(a,b,c,co,g,n);tri(a,c,d,co,g,n)}
 function box(x,y,z,w,h,d,co,g=0,angle=0){const c=Math.cos(angle),s=Math.sin(angle),p=(a,b,k)=>[x+a*c+k*s,y+b,z-a*s+k*c],a=p(-w/2,-h/2,-d/2),b=p(w/2,-h/2,-d/2),cc=p(w/2,h/2,-d/2),dd=p(-w/2,h/2,-d/2),e=p(-w/2,-h/2,d/2),f=p(w/2,-h/2,d/2),gg=p(w/2,h/2,d/2),hh=p(-w/2,h/2,d/2);quad(a,dd,cc,b,co,g);quad(e,f,gg,hh,co,g);quad(a,e,hh,dd,co,g);quad(b,cc,gg,f,co,g);quad(dd,hh,gg,cc,co,g);quad(a,b,f,e,co,g)}
 function cylinder(x,y,z,r,h,co,segments=12,taper=1,g=0){for(let i=0;i<segments;i++){let a=2*Math.PI*i/segments,b=2*Math.PI*(i+1)/segments,pt=(ang,R,Y)=>[x+Math.cos(ang)*R,Y,z+Math.sin(ang)*R],p=pt(a,r,y-h/2),q=pt(b,r,y-h/2),u=pt(b,r*taper,y+h/2),v=pt(a,r*taper,y+h/2);quad(p,v,u,q,co,g);tri([x,y+h/2,z],u,v,co,g,[0,1,0]);tri([x,y-h/2,z],p,q,co,g,[0,-1,0])}}
 function tree(x,z,scale=1){box(x,.5*scale,z,.12*scale,1*scale,.12*scale,'796a50');for(let i=0;i<5;i++){let a=i*1.256;let xx=x+Math.sin(a)*.25*scale,zz=z+Math.cos(a)*.25*scale;cylinder(xx,1.15*scale,zz,.42*scale,.65*scale,i%2?'718d6f':'607d67',6,.35)}}
@@ -24,7 +27,7 @@ function palm(x,z){cylinder(x,1.05,z,.12,2.1,'9e8e73',8,.55);for(let i=0;i<7;i++
 function tower(){
 seed=161;const stone='b9b8a8',trim='e4dfcb',steel='627575',dark='3d6268';
 box(0,-.17,0,192,.3,192,'b2c4c0');box(0,-.02,0,78,.07,75,'a7b9b2');
-for(let j=0;j<13;j++){const row=z=>z;let x=-60+j*10;box(x,.05,-25,7.8,.12,28,'a8b6ae');box(x,.07,28,8,.12,17,'b1bdb5');}
+for(let j=0;j<13;j++){let x=-60+j*10;box(x,.05,-25,7.8,.12,28,'a8b6ae');box(x,.07,28,8,.12,17,'b1bdb5');}
 for(let i=0;i<55;i++){let a=rand()*Math.PI*2,dist=26+rand()*39,x=Math.cos(a)*dist,z=Math.sin(a)*dist,h=1+rand()*10;if(Math.abs(x)<20 && z>0)continue;let w=2+rand()*4,d=2+rand()*4;box(x,h/2,z,w,h,d,['9caca8','899e9e','b0b9b1','92a5a4'][i%4]);box(x,h+.1,z,w+.1,.18,d+.1,'b6c1b8');for(let k=1;k<h;k+=.85)box(x,k,z+d/2+.03,w*.8,.08,.08,'778f91',rand()>.86?.6:0)}
 box(0,.02,0,25,.15,26,'d7d3c4');box(0,.13,0,17,.16,23,'d3caba');box(0,.25,0,13,.30,14,'aaa99d');
 box(0,.68,0,11.8,.85,10.8,'b8b2a1');box(0,1.22,0,12.6,.30,11.6,trim);box(0,1.78,0,10.5,1.0,9.7,dark);
@@ -76,21 +79,40 @@ for(let i=0;i<Math.ceil(W/1.2);i++){let x=-half+.25+i*1.2;box(x,.39,6.01,1.1,.72
 box(-half+.65,.32,5.35,1.2,.53,.60,'b1a78f');box(half-.65,.32,5.35,1.2,.53,.60,'b1a78f');plant(-half+.65,5.35);plant(half-.65,5.35);
 for(let i=-half+.6;i<half;i+=1.2){box(i,.27,4.44,1.1,.42,.045,'92aba8');box(i,.49,4.44,1.1,.045,.045,'a7aaa1')}
 }
-function build(){vertices=[];rooms=[];if(scene==='tower')tower();else apartment();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);count=vertices.length/10;vertices=[]}
+function build(){vertices=[];polys=[];rooms=[];if(scene==='tower')tower();else apartment();if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);count=vertices.length/10;vertices=[]}dirty=true}
 function defaultCamera(){const mobile=innerWidth<=760;if(scene==='tower')return{az:.68,el:.16,scale:mobile?20:18.8,target:[0,mobile?14.1:14.2,0]};if(scene==='plan')return{az:.58,el:.72,scale:mobile?10.3:10.1,target:[0,.12,.4]};const r=rooms.find(x=>x.id===selectedRoom)||rooms[0];return{az:.55,el:.52,scale:mobile?5.4:5.0,target:r?[r.pos[0],.45,r.pos[2]]:[0,.5,1]}}
-function resize(){const rect=canvas.getBoundingClientRect(),DPR=Math.min(devicePixelRatio||1,2);size={w:rect.width||1,h:rect.height||1};const w=Math.round(size.w*DPR),h=Math.round(size.h*DPR);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}}
+function resize(){const rect=canvas.getBoundingClientRect(),DPR=Math.min(devicePixelRatio||1,2);size={w:rect.width||1,h:rect.height||1};const w=Math.round(size.w*DPR),h=Math.round(size.h*DPR);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;if(gl)gl.viewport(0,0,w,h);dirty=true}}
 function project(p){const v=sub(p,basis.eye);return{x:size.w/2+dot(v,basis.right)/basis.hw*size.w/2,y:size.h/2-dot(v,basis.up)/basis.hh*size.h/2}}
 function updateMarkers(){const label=document.getElementById('floor-label');label.hidden=scene!=='tower';if(scene==='tower'){const y=2.48+(floor-.5),t=(floor-1)/25,w=10.4-1.8*t,d=8.9-1.4*t,x=.8*t,z=-.38*t;let points=[[x+w/2+.47,y,z+d/2],[x+w/2+.47,y,z-d/2],[x-w/2-.47,y,z+d/2],[x-w/2-.47,y,z-d/2]].map(project);let p=points.sort((a,b)=>b.x-a.x)[0];label.style.left=(p.x+3)+'px';label.style.top=(p.y-13)+'px'}
 for(const b of document.querySelectorAll('.room-marker')){const r=rooms.find(r=>r.id===b.dataset.room);if(!r)continue;const p=project(r.pos);b.style.left=p.x+'px';b.style.top=p.y+'px';b.hidden=scene!=='plan'||p.x<12||p.x>size.w-12||p.y<25||p.y>size.h-25}}
+function drawFallback(){
+const pixel=canvas.width/size.w;ctx.setTransform(pixel,0,0,pixel,0,0);ctx.clearRect(0,0,size.w,size.h);
+const visible=[],eye=basis.eye,f=basis.forward;
+for(const p of polys){
+if(dot(p.normal,f)>=-.015)continue;
+const center=sub(p.center,eye),depth=dot(center,f);if(depth<0||depth>156)continue;
+const pts=p.points.map(project),xs=pts.map(pt=>pt.x),ys=pts.map(pt=>pt.y);
+if(Math.min(...xs)>size.w+2||Math.max(...xs)<-2||Math.min(...ys)>size.h+2||Math.max(...ys)<-2)continue;
+const large=scene==='tower'&&p.normal[1]>.8&&p.center[1]<.28&&Math.max(...xs)-Math.min(...xs)>size.w*1.1;
+visible.push({p,pts,depth:large?200-p.center[1]*20:depth});
+}
+visible.sort((a,b)=>b.depth-a.depth);
+for(const {p,pts,depth} of visible){
+const d=.76+.34*p.light,nd=.65+.45*p.light,fog=scene==='tower'?clamp((Math.min(depth,125)-55)/68,0,.82):0,glow=clamp(p.glow*(.2+.8*night),0,1);
+const warm=[1,.78,.43],nightScale=[.37,.49,.58],fogDay=[.71,.78,.77],fogNight=[.14,.24,.29];
+const c=p.color.map((v,i)=>{let color=v*d*(1-night)+v*nightScale[i]*nd*night;color=color*(1-glow)+warm[i]*glow;return Math.round(clamp(color*(1-fog)+(fogDay[i]*(1-night)+fogNight[i]*night)*fog,0,1)*255)});
+ctx.fillStyle='rgb('+c.join(',')+')';ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();ctx.fill();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.55;ctx.stroke()
+}
+}
 function animate(){requestAnimationFrame(animate);resize();if(document.hidden)return;if(auto)goal.az+=.004;const k=reduced?1:.11;for(let key of ['az','el','scale'])cam[key]+=(goal[key]-cam[key])*k;cam.target=cam.target.map((x,i)=>x+(goal.target[i]-x)*k);night+=(nightGoal-night)*.08;
 const offset=[Math.sin(cam.az)*Math.cos(cam.el)*54,Math.sin(cam.el)*54,Math.cos(cam.az)*Math.cos(cam.el)*54],eye=add(cam.target,offset),f=norm(sub(cam.target,eye)),r=norm(cross(f,[0,1,0])),u=norm(cross(r,f));
-let hh=cam.scale,hw=hh*size.w/size.h;basis={eye,forward:f,right:r,up:u,hw,hh};gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3fv(loc.uEye,eye);gl.uniform3fv(loc.uRight,r);gl.uniform3fv(loc.uUp,u);gl.uniform3fv(loc.uForward,f);gl.uniform2f(loc.uSize,hw,hh);gl.uniform1f(loc.uNight,night);gl.uniform1f(loc.uCity,scene==='tower'?1:0);gl.drawArrays(gl.TRIANGLES,0,count);updateMarkers()}
+let hh=cam.scale,hw=hh*size.w/size.h;basis={eye,forward:f,right:r,up:u,hw,hh};const frame=[cam.az,cam.el,cam.scale,...cam.target,night,size.w,size.h].map(v=>v.toFixed(3)).join(',');if(!dirty&&frame===lastFrame)return;lastFrame=frame;dirty=false;if(gl){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3fv(loc.uEye,eye);gl.uniform3fv(loc.uRight,r);gl.uniform3fv(loc.uUp,u);gl.uniform3fv(loc.uForward,f);gl.uniform2f(loc.uSize,hw,hh);gl.uniform1f(loc.uNight,night);gl.uniform1f(loc.uCity,scene==='tower'?1:0);gl.drawArrays(gl.TRIANGLES,0,count)}else drawFallback();updateMarkers()}
 function rayHit(x,y){if(scene!=='tower'||!basis.eye)return 0;let orig=add(add(basis.eye,mul(basis.right,(x/size.w*2-1)*basis.hw)),mul(basis.up,(1-y/size.h*2)*basis.hh)),d=basis.forward,best=Infinity,hit=0;for(let n=1;n<=26;n++){const t=(n-1)/25,w=10.4-1.8*t,dep=8.9-1.4*t,cx=.8*t,cz=-.38*t,cy=2.48+n-.5,min=[cx-w/2-.45,cy-.5,cz-dep/2-.45],max=[cx+w/2+.45,cy+.5,cz+dep/2+.45];let lo=0,hi=Infinity;for(let a=0;a<3;a++){if(Math.abs(d[a])<1e-6){if(orig[a]<min[a]||orig[a]>max[a])lo=Infinity;continue}let l=(min[a]-orig[a])/d[a],h=(max[a]-orig[a])/d[a];lo=Math.max(lo,Math.min(l,h));hi=Math.min(hi,Math.max(l,h))}if(lo<=hi&&lo<best){best=lo;hit=n}}return hit}
 let pointers=new Map(),last,travel=0,pinch=0;
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);last=[e.clientX,e.clientY];travel=0;pinch=0;auto=false;window.dispatchEvent(new CustomEvent('vybe:auto',{detail:false}))});
 canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;let p=[e.clientX,e.clientY];pointers.set(e.pointerId,p);if(pointers.size===2){let a=[...pointers.values()],distance=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pinch)goal.scale=clamp(goal.scale*pinch/distance,2.8,32);pinch=distance;travel=20;last=p;return}const dx=p[0]-last[0],dy=p[1]-last[1];travel+=Math.abs(dx)+Math.abs(dy);goal.az-=dx*.009;goal.el=clamp(goal.el+dy*.007,.03,1.42);last=p});
 canvas.addEventListener('pointerup',e=>{if(pointers.size===1&&travel<7){let rect=canvas.getBoundingClientRect(),n=rayHit(e.clientX-rect.x,e.clientY-rect.y);if(n)window.dispatchEvent(new CustomEvent('vybe:floor',{detail:n}))}pointers.delete(e.pointerId);pinch=0});canvas.addEventListener('pointercancel',e=>pointers.delete(e.pointerId));
 canvas.addEventListener('wheel',e=>{e.preventDefault();goal.scale=clamp(goal.scale*Math.exp(e.deltaY*.001),2.8,32)},{passive:false});
-window.VybeScene={setView(v){scene=v;build();goal=defaultCamera();cam.scale=Math.max(cam.scale,goal.scale);return rooms},setFloor(n){floor=n;if(scene==='tower')build()},setUnit(n){unit=n;build();if(scene!=='tower'){if(!rooms.some(r=>r.id===selectedRoom))selectedRoom='living';goal=defaultCamera()}return rooms},setRoom(id){selectedRoom=id;if(scene==='room')goal=defaultCamera()},setNight(v){nightMode=v;nightGoal=v?1:0},zoom(f){goal.scale=clamp(goal.scale*f,2.8,32)},reset(){goal=defaultCamera()},toggleRotate(){auto=!auto;return auto},getRooms(){return rooms},getView(){return scene}};
+window.VybeScene={renderer:gl?'WebGL':'Canvas 3D',setView(v){scene=v;build();goal=defaultCamera();cam.scale=Math.max(cam.scale,goal.scale);return rooms},setFloor(n){floor=n;if(scene==='tower')build()},setUnit(n){unit=n;build();if(scene!=='tower'){if(!rooms.some(r=>r.id===selectedRoom))selectedRoom='living';goal=defaultCamera()}return rooms},setRoom(id){selectedRoom=id;if(scene==='room')goal=defaultCamera()},setNight(v){nightMode=v;nightGoal=v?1:0},zoom(f){goal.scale=clamp(goal.scale*f,2.8,32)},reset(){goal=defaultCamera()},toggleRotate(){auto=!auto;return auto},getRooms(){return rooms},getView(){return scene}};
 build();goal=defaultCamera();cam={...goal,target:[...goal.target]};animate();
 })();
