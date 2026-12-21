@@ -39,23 +39,51 @@ for(const n of ['uEye','uForward','uRight','uUp','uLens','uNight','uZ']) loc[n]=
 }}catch(err){console.warn('WebGL renderer unavailable; using perspective fallback',err.message);gl=null;const next=canvas.cloneNode();canvas.replaceWith(next);canvas=next}
 if(!gl){try{ctx=canvas.getContext('2d',{alpha:false})}catch(e){}if(!ctx){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id='world';svg.classList.add('world-canvas');svg.setAttribute('role','img');svg.setAttribute('aria-label','Перспективная интерактивная трехмерная модель');canvas.replaceWith(svg);canvas=svg}}
 function setWorld(wrld){world=wrld;if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,world.vertices,gl.STATIC_DRAW);count=world.vertices.length/11}lastDraw=0}
-function updateSize(){const r=canvas.getBoundingClientRect();w=Math.max(1,r.width);h=Math.max(1,r.height);dpr=Math.min(devicePixelRatio||1,gl?1.7:1.2);let size=[Math.round(w*dpr),Math.round(h*dpr)].join('x');if(size!==lastSize){lastSize=size;if(svg)svg.setAttribute('viewBox','0 0 '+w+' '+h);else{canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);if(gl)gl.viewport(0,0,canvas.width,canvas.height)}}}
+function updateSize(){const r=canvas.getBoundingClientRect();w=Math.max(1,r.width);h=Math.max(1,r.height);dpr=gl?Math.min(devicePixelRatio||1,1.7):Math.min(1,850/w,680/h);let size=[Math.round(w*dpr),Math.round(h*dpr)].join('x');if(size!==lastSize){lastSize=size;if(svg)svg.setAttribute('viewBox','0 0 '+w+' '+h);else{canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);if(gl)gl.viewport(0,0,canvas.width,canvas.height)}}}
 function toCam(v,b){const p=sub(v,b.eye);return[dot(p,b.right),dot(p,b.up),dot(p,b.forward)]}
 function clip(pts){const out=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],ia=a[2]>.055,ib=b[2]>.055;if(ia)out.push(a);if(ia!==ib){let t=(.055-a[2])/(b[2]-a[2]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,.055])}}return out}
-function paintFallback(b){const sky=night?'#26303b':'#c6c7bf';if(ctx){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=sky;ctx.fillRect(0,0,w,h)}let commands=svg?['<rect width="100%" height="100%" fill="'+sky+'"/>']:null;
-const q=[],sun=norm([-.25,.76,-.55]);const px=h/2/b.tan;
-for(const f of world.faces){const dp=sub(f.center,b.eye);if(dot(f.normal,dp)>.04)continue;const c=dot(dp,b.forward);if(c<-8||c>155)continue;let pts=f.pts.map(v=>toCam(v,b));if(pts.every(v=>v[2]<=.055))continue;if(pts.some(v=>v[2]<=.055))pts=clip(pts);if(pts.length<3)continue;
-const xy=pts.map(v=>[w/2+v[0]*px/v[2],h/2-v[1]*px/v[2]]);let minX=Math.min(...xy.map(p=>p[0])),maxX=Math.max(...xy.map(p=>p[0])),minY=Math.min(...xy.map(p=>p[1])),maxY=Math.max(...xy.map(p=>p[1]));if(minX>w||maxX<0||minY>h||maxY<0)continue;
-if(maxX-minX<.7&&maxY-minY<.7)continue;
-const inside=f.center[2]>-world.length/2-.2&&f.center[1]>-.3;const win=Math.exp(-Math.max(0,f.center[2]+world.length/2)*.16);
-let l=inside?.60+.23*Math.max(0,dot(f.normal,sun))+.14*win:.83+.22*Math.max(0,dot(f.normal,sun));if(night)l=inside?.56+.14*Math.max(0,f.normal[1]):.33;let glow=f.g*.8;
-const color=f.col.map((v,i)=>Math.round(clamp(Math.pow(clamp(v*l*(night?(inside?[1.1,.89,.67]:[.7,.84,1.08])[i]:1)+glow*[.35,.27,.15][i],0,1),.9),0,1)*255));
-let dep=pts.reduce((a,v)=>a+v[2],0)/pts.length;
-// Draw structural ceiling/floor first but above the exterior; then front-facing furniture.
-if(inside&&Math.abs(f.normal[1])>.8&&(f.center[1]<.006||f.center[1]>world.height-.06)&&Math.max(maxY-minY,maxX-minX)>1000)dep=140;
-q.push({xy,dep,color:'rgb('+color.join(',')+')'});}
-q.sort((a,b)=>b.dep-a.dep);for(const r of q){if(svg){const p=r.xy.map(v=>v.map(t=>Math.round(clamp(t,-20000,20000))).join(',')).join(' ');commands.push('<polygon points="'+p+'" fill="'+r.color+'" stroke="'+r.color+'" stroke-width=".65"/>')}else{ctx.fillStyle=r.color;ctx.strokeStyle=r.color;ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(...r.xy[0]);for(let i=1;i<r.xy.length;i++)ctx.lineTo(...r.xy[i]);ctx.closePath();ctx.fill();ctx.stroke()}}
-if(svg)svg.innerHTML=commands.join('');}
+// Software triangle rasterizer with a per-pixel depth buffer, for devices without WebGL.
+let pixels=null,depthBuffer=null,frameData=null,pw=0,ph=0;
+function rasterize(a,b,c,color){
+ const x0=a[0],y0=a[1],x1=b[0],y1=b[1],x2=c[0],y2=c[1];
+ const area=(x1-x0)*(y2-y0)-(y1-y0)*(x2-x0);if(Math.abs(area)<.001)return;
+ const left=Math.max(0,Math.floor(Math.min(x0,x1,x2))),right=Math.min(pw-1,Math.ceil(Math.max(x0,x1,x2))),top=Math.max(0,Math.floor(Math.min(y0,y1,y2))),bottom=Math.min(ph-1,Math.ceil(Math.max(y0,y1,y2)));
+ if(left>right||top>bottom)return;
+ const inv=1/area,du=(y2-y0)*inv,dv=-(x2-x0)*inv,eu=-(y1-y0)*inv,ev=(x1-x0)*inv;
+ const d0=a[2],d1=b[2]-d0,d2=c[2]-d0,delta=du*d1+eu*d2;
+ for(let y=top;y<=bottom;y++){
+  let u=(left+.5-x0)*du+(y+.5-y0)*dv,v=(left+.5-x0)*eu+(y+.5-y0)*ev,z=d0+u*d1+v*d2;
+  let idx=y*pw+left;
+  for(let x=left;x<=right;x++,idx++,u+=du,v+=eu,z+=delta){if(u>=-.0001&&v>=-.0001&&u+v<=1.0001&&z>depthBuffer[idx]){depthBuffer[idx]=z;pixels[idx]=color}}
+ }
+}
+function paintFallback(b){
+ const isCanvas=!!ctx, sky=night?'#26303b':'#c6c7bf';let commands=svg?['<rect width="100%" height="100%" fill="'+sky+'"/>']:null;
+ if(isCanvas){
+  if(pw!==canvas.width||ph!==canvas.height){pw=canvas.width;ph=canvas.height;frameData=ctx.createImageData(pw,ph);pixels=new Uint32Array(frameData.data.buffer);depthBuffer=new Float32Array(pw*ph)}
+  depthBuffer.fill(0);
+  for(let y=0;y<ph;y++){const t=y/ph;const r=night?Math.round(20+t*50):Math.round(157+t*73),g=night?Math.round(30+t*34):Math.round(180+t*54),bl=night?Math.round(45+t*21):Math.round(197+t*29);pixels.fill((0xff000000|(bl<<16)|(g<<8)|r)>>>0,y*pw,(y+1)*pw)}
+ }
+ const q=[],sun=norm([-.25,.76,-.55]);const px=h/2/b.tan;
+ for(const f of world.faces){const dp=sub(f.center,b.eye);if(dot(f.normal,dp)>.04)continue;const c=dot(dp,b.forward);if(c<-8||c>155)continue;
+  let pts=f.pts.map(v=>toCam(v,b));if(pts.every(v=>v[2]<=.055))continue;if(pts.some(v=>v[2]<=.055))pts=clip(pts);if(pts.length<3)continue;
+  const xy=pts.map(v=>[w/2+v[0]*px/v[2],h/2-v[1]*px/v[2],1/v[2]]);let minX=Math.min(...xy.map(p=>p[0])),maxX=Math.max(...xy.map(p=>p[0])),minY=Math.min(...xy.map(p=>p[1])),maxY=Math.max(...xy.map(p=>p[1]));
+  if(minX>w||maxX<0||minY>h||maxY<0)continue;
+  if(maxX-minX<.5&&maxY-minY<.5)continue;
+  const inside=f.center[2]>-world.length/2-.2&&f.center[1]>-.3;const win=Math.exp(-Math.max(0,f.center[2]+world.length/2)*.16);
+  let l=inside?.60+.23*Math.max(0,dot(f.normal,sun))+.14*win:.83+.22*Math.max(0,dot(f.normal,sun));
+  if(night)l=inside?.56+.14*Math.max(0,f.normal[1]):.33;const glow=f.g*.8;
+  // Baked diffuse, weak metallic highlights and atmospheric haze.
+  if(f.m===3)l+=.08*Math.max(0,dot(f.normal,norm(sub(b.eye,f.center))));
+  if(inside)l*=1-.11*Math.exp(-Math.max(0,f.center[1])*5);
+  const fog=inside?0:clamp((c-40)/125,0,.65);
+  const color=f.col.map((v,i)=>Math.round(clamp(Math.pow(clamp(v*l*(night?(inside?[1.1,.89,.67]:[.7,.84,1.08])[i]:1)+glow*[.35,.27,.15][i],0,1),.9)*(1-fog)+fog*(night?[.14,.20,.27]:[.76,.78,.74])[i],0,1)*255));
+  if(isCanvas){const p=xy.map(v=>[v[0]*pw/w,v[1]*ph/h,v[2]]),packed=(0xff000000|(color[2]<<16)|(color[1]<<8)|color[0])>>>0;for(let i=1;i<p.length-1;i++)rasterize(p[0],p[i],p[i+1],packed)}
+  else{let dep=pts.reduce((a,v)=>a+v[2],0)/pts.length;if(!inside)dep+=1000;else if(Math.abs(f.normal[1])>.8&&(f.center[1]<.011||f.center[1]>world.height-.06))dep+=500;else if(Math.abs(f.normal[1])>.8&&f.center[1]<.065)dep+=300;q.push({xy,dep,color:'rgb('+color.join(',')+')'})}
+ }
+ if(isCanvas)ctx.putImageData(frameData,0,0);
+ else{q.sort((a,b)=>b.dep-a.dep);for(const r of q){const p=r.xy.map(v=>v.slice(0,2).map(t=>Math.round(clamp(t,-20000,20000))).join(',')).join(' ');commands.push('<polygon points="'+p+'" fill="'+r.color+'" stroke="'+r.color+'" stroke-width=".65"/>')}svg.innerHTML=commands.join('')}
+}
 function render(cam,now=performance.now()){if(!world)return;updateSize();const b=cameraBasis(cam,w/h);if(gl){gl.clearColor(...(night?[.105,.15,.22,1]:[.70,.75,.77,1]));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3fv(loc.uEye,b.eye);gl.uniform3fv(loc.uForward,b.forward);gl.uniform3fv(loc.uRight,b.right);gl.uniform3fv(loc.uUp,b.up);gl.uniform2f(loc.uLens,b.tan*b.aspect,b.tan);gl.uniform1f(loc.uNight,night);gl.uniform1f(loc.uZ,world.length/2);gl.drawArrays(gl.TRIANGLES,0,count)}else if(now-lastDraw>(svg?95:45)||lastDraw===0){paintFallback(b);lastDraw=now}}
 function point(x,y,cam){const b=cameraBasis(cam,w/h),ndcX=(x/w*2-1)*b.tan*b.aspect,ndcY=(1-y/h*2)*b.tan,d=b.forward.map((v,i)=>v+b.right[i]*ndcX+b.up[i]*ndcY);if(d[1]>=-.035)return null;const t=-b.eye[1]/d[1];if(t>30)return null;return[b.eye[0]+d[0]*t,b.eye[2]+d[2]*t]}
 return{element:canvas,mode:gl?'WebGL':ctx?'Canvas 3D':'SVG 3D',setWorld,render,point,setNight(v){night=v?1:0;lastDraw=0}};
