@@ -17,4 +17,4 @@ python3 -m http.server 8000
 
 Open http://localhost:8000. Hosting requires only these static files. No build step, external CDN, API key, account or backend.
 
-All geometry is generated in JavaScript and rendered using WebGL or an independent CPU-based Canvas 3D renderer when WebGL is unavailable. This is a fictional design concept, not a real development or property offer. Areas and prices are illustrative. No data or requests are transmitted.
+All geometry is generated in JavaScript and rendered using WebGL or an independent CPU-based Canvas/SVG 3D renderer when WebGL is unavailable. This is a fictional design concept, not a real development or property offer. Areas and prices are illustrative. No data or requests are transmitted.
