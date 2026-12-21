@@ -30,3 +30,4 @@ dialog{border:1px solid #ffffff21;color:var(--cream);background:#201c17;border-r
 .room-photo{cursor:default}.room-photo.pan-view{cursor:grab}.room-photo.detail-view>img{object-fit:contain;background:#221d15}.room-photo.detail-view{background:#221d15}.room-photo .photo-caption{z-index:3}
 .space-rooms button:focus-visible{outline-offset:1px}
 @media(min-width:701px){.space-rooms button{min-width:106px}}
+.header .walk-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}

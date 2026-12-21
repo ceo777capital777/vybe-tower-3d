@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#26241e"><meta name="description" content="Burj Al Waha — свободная 3D-прогулка по концепту жилой башни, выбор этажей и интерьеров.">
+<title>Burj Al Waha — 3D walkthrough</title><link rel="stylesheet" href="walk.css?v=1">
+</head><body>
+<div class="walk-app">
+<header class="walk-header">
+<a class="brand" href="index.html"><b>BURJ AL WAHA</b><span>PRIVATE RESIDENCES</span></a>
+<div class="head-links"><a href="index.html">Об объекте</a><a href="explore.html">Визуальный тур</a><span class="active-link">3D-прогулка</span></div>
+<button class="header-button" id="light" aria-pressed="false" title="Переключить время суток"><span>☀</span> День</button>
+</header>
+<main class="walk-main">
+<div class="view" id="view"><canvas id="world" aria-label="Интерактивная трехмерная модель резиденции. Используйте стрелки или управление на экране."></canvas>
+<div class="vignette"></div>
+<div class="view-top"><div class="room-tag"><span class="live-dot"></span><span id="space-id">11B · ЭТАЖ 11</span><strong id="current-room">Прихожая</strong></div><div class="view-tools"><button id="restart" title="Вернуться ко входу" aria-label="Вернуться ко входу">↺</button><button id="fullscreen" title="Развернуть" aria-label="Развернуть">⛶</button></div></div>
+<div class="center-mark" aria-hidden="true">+</div><div id="walk-toast" class="walk-toast" role="status"></div>
+<div class="bottom-hud"><div class="joystick-area"><div id="joystick" class="joystick" aria-label="Джойстик перемещения"><span class="joystick-mark">▲</span><i id="joystick-handle"></i></div><small>ПЕРЕМЕЩЕНИЕ</small></div>
+<div class="walk-guide"><b>Свободное перемещение</b><span id="guide-input">Тяни экран, чтобы осмотреться · WASD / стрелки — идти</span><span>Нажми на пол, чтобы подойти</span></div>
+<div class="look-controls"><button id="look-left" aria-label="Повернуть влево">‹</button><button id="look-right" aria-label="Повернуть вправо">›</button></div></div>
+<div class="onboarding" id="onboarding"><div class="onboarding-card"><span class="micro">IMMERSIVE EXPERIENCE</span><h2>Откройте<br><em>пространство.</em></h2><p>Двигайтесь свободно по резиденции: используйте джойстик, поворачивайте камеру и выбирайте этаж в лифте.</p><button id="start" class="primary">Начать прогулку <span>↗</span></button></div></div>
+</div>
+<aside class="control-panel">
+<div class="panel-top"><span class="micro">PRIVATE COLLECTION</span><button class="panel-toggle" id="panel-toggle" aria-expanded="true" aria-controls="panel-body">Этажи и план <span>⌄</span></button></div>
+<div id="panel-body">
+<div class="floor-heading"><div><span class="micro muted">ВЫБРАННЫЙ ЭТАЖ</span><div class="floor-number" id="floor-number">11</div></div><div class="floor-arrows"><button id="floor-up" aria-label="Этаж выше">↑</button><button id="floor-down" aria-label="Этаж ниже">↓</button></div></div>
+<div class="floor-grid" id="floor-grid" aria-label="Выберите этаж"></div>
+<div class="unit-summary"><span class="micro muted" id="unit-code">11B · SKY RESIDENCE</span><h1 id="unit-name">The Sky Diwan</h1><p id="unit-description"></p><div id="unit-features" class="features"></div></div>
+<div class="plan-header"><span class="micro">ПЛАН ЭТАЖА</span><span>Выберите зону</span></div><div class="plan-map" id="plan-map" aria-label="Интерактивная схема помещений"><div id="plan-rooms"></div><span id="map-dot"></span></div>
+<div class="rooms-list" id="rooms-list" aria-label="Перейти в помещение"></div>
+<div class="panel-footer"><a href="explore.html?unit=11B" id="render-link">Фотореалистичные визуализации ↗</a><span>Концептуальная 3D-модель · не обмерный план</span></div>
+</div>
+</aside>
+</main><footer class="walk-footer"><a href="index.html">← На главную</a><span id="render-mode">3D WALKTHROUGH · ARCHITECTURAL CONCEPT</span><span>BURJ AL WAHA</span></footer>
+</div><script src="walk-world.js?v=1"></script><script src="walk-render.js?v=1"></script><script src="walk-ui.js?v=1"></script></body></html>

@@ -86,7 +86,7 @@ function playTransition(asset){
 function changeSpace(next,animate=true,updateURL=true){
  if(!Object.prototype.hasOwnProperty.call(spaces,next))return;
  const prev=active;stopTransition();safeClose(roomDialog);floorMenu(false);active=next;
- const s=state(),src=picture(s.image);$('experience').dataset.mode=s.mode;$('scene-image').src=src;$('scene-image').alt=s.title+' — '+s.description;$('scene-image').style.filter='';$('night-image').style.opacity='0';$('backdrop').style.backgroundImage='url("'+src+'")';
+ const s=state(),src=picture(s.image);const walk=$('walk-link');if(walk)walk.href='walk.html'+(next==='tower'?'':'?unit='+encodeURIComponent(next));$('experience').dataset.mode=s.mode;$('scene-image').src=src;$('scene-image').alt=s.title+' — '+s.description;$('scene-image').style.filter='';$('night-image').style.opacity='0';$('backdrop').style.backgroundImage='url("'+src+'")';
  $('brand-sub').textContent=s.label;document.title='Burj Al Waha — '+s.title;
  document.querySelectorAll('[data-nav]').forEach(b=>{const on=b.dataset.nav===(s.mode==='tower'?'residence':s.mode);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
  $('tower-hit').hidden=s.mode!=='tower';$('tower-bottom').hidden=s.mode!=='tower';$('floor-select').hidden=s.mode==='tower';$('floor-value').textContent=(next==='lobby'?'Lobby':next==='arrival'?'Arrival':next)+'⌄';$('time-controls').hidden=!['residence','penthouse'].includes(s.mode);$('space-bar').hidden=s.mode==='tower';

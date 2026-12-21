@@ -7,7 +7,7 @@
 <meta name="description" content="Burj Al Waha — an interactive cinematic residence experience. Смотреть резиденции, penthouse and arrival.">
 <title>Burj Al Waha — Виртуальный тур</title>
 <link rel="preload" href="visual-tower.webp?v=2" as="image">
-<link rel="stylesheet" href="cinematic.css?v=3">
+<link rel="stylesheet" href="cinematic.css?v=4">
 </head>
 <body>
 <main id="experience" class="experience" data-mode="tower">
@@ -21,7 +21,7 @@
       <button data-nav="lobby" aria-pressed="false">Lobby</button>
       <button data-nav="arrival" aria-pressed="false">Arrival</button>
     </nav>
-    <button class="book" data-book>Запрос на просмотр</button>
+    <a class="book walk-link" id="walk-link" href="walk.html">Гулять в 3D ↗</a>
   </header>
   <section class="scene" id="scene" aria-label="Architectural view">
     <img id="scene-image" class="scene-image" src="visual-tower.webp?v=2" alt="Burj Al Waha exterior overlooking Dubai at sunset" draggable="false">
@@ -76,6 +76,6 @@
   <p>Это визуальный концепт. Сохраните параметры просмотра для обсуждения. Данные не отправляются.</p>
   <form id="book-form"><label>Имя<input name="name" required autocomplete="name" placeholder="Ваше имя"></label><label>Контакт<input name="contact" required placeholder="Телефон или email"></label><label>Формат просмотра<select name="viewing"><option>Личный просмотр</option><option>Онлайн-презентация</option></select></label><div class="booking-summary" id="booking-summary"></div><button class="book" type="submit">Сохранить параметры</button></form>
 </dialog>
-<script src="tour.js?v=1" defer></script>
+<script src="tour.js?v=2" defer></script>
 </body>
 </html>
