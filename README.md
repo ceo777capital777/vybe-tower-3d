@@ -9,4 +9,8 @@ The 11B and PH20 visuals and exterior are derived from supplied reference footag
 
 ## 3D walkthrough
 
-- walk.html: freely navigable first-person 3D interiors on floors 1–20 plus ground-floor lobby. One concept residence per floor, in five families, with room positioning, collision, perspective lighting, day/night, touch joystick, keyboard and floor-plan navigation. Uses procedurally generated real 3D meshes, no external dependency; WebGL with perspective Canvas/SVG fallbacks. Floors, partitions and furniture are conceptual, not certified architectural plans or exact scans of the reference.
+- walk-free.html: freely navigable first-person 3D interiors on floors 1–20 plus ground-floor lobby. One concept residence per floor, in five families, with room positioning, collision, perspective lighting, day/night, touch joystick, keyboard and floor-plan navigation. Uses procedurally generated real 3D meshes, no external dependency; WebGL with perspective Canvas/SVG fallbacks. Floors, partitions and furniture are conceptual, not certified architectural plans or exact scans of the reference.
+
+## Photorealistic panorama tour
+
+- walk.html: generated photo-style equirectangular architectural concept panoramas, interactive view direction and zoom, room hotspots, floor selection and linked room plans. The tour moves between fixed camera positions rather than free continuous 3D movement. Some concept panoramas are shared across residence types/floors. The separate freely navigable geometry mode remains at walk-free.html.

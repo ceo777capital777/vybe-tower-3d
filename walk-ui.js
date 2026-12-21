@@ -13,7 +13,7 @@ function stop(){path=[];pathGoal=null;keys.clear();joyReset();lookDir=0}
 function changeCamera(x,z,yaw=0){cam.x=x;cam.z=z;cam.yaw=yaw;cam.pitch=-.035;stop();markDirty();updateRoom(true)}
 function saveLocation(){let u=new URL(location.href);u.searchParams.delete('unit');u.searchParams.set('floor',String(floor));history.replaceState(null,'',u)}
 function loadFloor(n,initial=false){
-floor=clamp(n,0,20);world=WalkWorld.build(floor);renderer.setWorld(world);const f=world.info;
+floor=clamp(n,0,20);world=WalkWorld.build(floor);renderer.setWorld(world);const f=world.info;if($('photo-walk-link'))$('photo-walk-link').href='walk.html?floor='+floor;
 document.title='Burj Al Waha — '+f.title+' · 3D';$('floor-number').textContent=floor===0?'G':floor===20?'PH20':String(floor).padStart(2,'0');$('floor-up').disabled=floor===20;$('floor-down').disabled=floor===0;
 floorGrid.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.floor===floor)));
 $('space-id').textContent=f.code+' · '+(floor===0?'ЛОББИ':'ЭТАЖ '+floor);
