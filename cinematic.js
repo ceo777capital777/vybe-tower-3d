@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const picture=name=>'visual-'+name+'.webp';
+const picture=name=>'visual-'+name+'.webp?v=2';
 const scenes={
   tower:{image:'tower',brand:'DUBAI HILLS • GOLF VIEW',alt:'Bronze and glass tower overlooking Dubai Hills at sunset'},
   residence:{image:'residence',brand:'11B • THE SKY DIWAN',alt:'Open furnished residence with living room, kitchen, bedrooms and bath'},
@@ -65,7 +65,7 @@ function changeMode(next,animate=true,nextFloor){
  document.querySelectorAll('[data-nav]').forEach(b=>{const on=b.dataset.nav===(mode==='tower'?'residence':mode);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
  $('tower-hit').hidden=mode!=='tower';$('tower-bottom').hidden=mode!=='tower';$('floor-select').hidden=mode==='tower';$('floor-value').textContent=floor+'⌄';$('time-controls').hidden=mode!=='residence';$('arrival-info').hidden=mode!=='arrival';
  document.querySelectorAll('[data-floor]').forEach(b=>b.classList.toggle('current',b.dataset.floor===floor));
- renderMarkers();if(mode==='residence')applyLight(0);
+ renderMarkers();if(mode==='residence')applyLight(0);$('experience').scrollTop=0;
  if(animate&&prev!==mode){const clip=mode==='residence'&&prev==='tower'?'approach':mode==='penthouse'?'penthouse-approach':mode==='arrival'?'arrival-approach':null;if(clip)playTransition(clip)}
 }
 function openRoom(index,trigger){
