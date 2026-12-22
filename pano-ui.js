@@ -51,7 +51,7 @@ function roomLinks(r){
 function setHotspots(r){
  hotspots.replaceChildren();for(const link of roomLinks(r)){
    const target=rooms.find(x=>x.id===link.id);if(!target)continue;
-   const b=document.createElement('button');b.type='button';b.className='hotspot';b.dataset.target=target.id;b.dataset.yaw=link.yaw;b.dataset.pitch=link.pitch;b.setAttribute('aria-label','Пройти: '+target.name);const circle=document.createElement('span');circle.className='hotspot-indicator';circle.textContent='↗';const label=document.createElement('span');label.className='hotspot-label';label.textContent=target.name;b.append(circle,label);b.onclick=()=>chooseRoom(target.id);hotspots.append(b);
+   const b=document.createElement('button');b.type='button';b.className='hotspot';b.dataset.target=target.id;b.dataset.yaw=link.yaw;b.dataset.pitch=link.pitch;b.setAttribute('aria-label','Пройти: '+target.name);const circle=document.createElement('span');circle.className='hotspot-indicator';circle.innerHTML='<svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M9 5h10v10"/></svg>';const label=document.createElement('span');label.className='hotspot-label';label.textContent=target.name;b.append(circle,label);b.onclick=()=>chooseRoom(target.id);hotspots.append(b);
  }
 }
 function nextTarget(){if(!current)return null;const order=floor===0?['hall','reception','lift','lounge']:['living','dining','hall','master','bath1','guest','study','bed2','bath2','spa'];const available=order.filter(x=>rooms.some(r=>r.id===x));return rooms.find(r=>r.id===available[(available.indexOf(current.id)+1)%available.length])}

@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e9e9e4"><meta name="description" content="VYBE Tower — интерактивный концепт премиальной резиденции в Дубае. Исследуйте здание, этажи и планировки в 3D.">
 <title>VYBE TOWER — Dubai Residences</title><link rel="stylesheet" href="./style-v2.css">
+<link rel="stylesheet" href="direction-icons.css?v=1">
 </head>
 <body>
 <div class="app" id="app">
@@ -21,7 +22,7 @@
 <h1 id="hero-title">A new<br>perspective<span>.</span></h1>
 <p id="hero-copy">Выше привычного. Исследуйте архитектуру будущего и найдите пространство, которое станет вашим.</p>
 <div class="intro-stats"><div><strong>26</strong><span>ЭТАЖЕЙ</span></div><div><strong>3</strong><span>ТИПА РЕЗИДЕНЦИЙ</span></div></div>
-<button id="explore" class="outline">Исследовать резиденции <span>↗</span></button>
+<button id="explore" class="outline">Исследовать резиденции <span><svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M9 5h10v10"/></svg></span></button>
 </aside>
 <div id="floor-label" class="floor-marker"><span class="marker-line"></span><span id="floor-marker-text">ЭТАЖ 18</span></div>
 <div id="room-markers" aria-label="Комнаты"></div>
@@ -34,14 +35,14 @@
 <div class="res-select"><span class="sub-label">ТИП РЕЗИДЕНЦИИ</span><div class="unit-types" id="units"><button data-unit="0">1 спальня</button><button class="selected" data-unit="1">2 спальни</button><button data-unit="2">3 спальни</button></div></div>
 <div class="residence-info"><span id="unit-name">The Horizon</span><h2 id="unit-id">R.1802</h2><p id="unit-desc">Просторная резиденция с панорамными окнами и террасой.</p><div class="metrics"><div><strong id="area">128 <small>м²</small></strong><span>ПЛОЩАДЬ</span></div><div><strong id="bedrooms">2</strong><span>СПАЛЬНИ</span></div><div><strong id="bathrooms">2</strong><span>ВАННЫЕ</span></div></div><div class="price"><span>КОНЦЕПТНАЯ СТОИМОСТЬ</span><strong id="price">AED 3.42M</strong></div></div>
 <div id="room-info" hidden><span class="sub-label">ВЫБРАННАЯ КОМНАТА</span><h2 id="room-name"></h2><p id="room-desc"></p><div id="room-list"></div></div>
-<button class="primary" id="next-view">Смотреть планировку <span>↗</span></button>
-<button class="secondary" id="save">Сохранить параметры <span>↓</span></button>
+<button class="primary" id="next-view">Смотреть планировку <span><svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M9 5h10v10"/></svg></span></button>
+<button class="secondary" id="save">Сохранить параметры <span><svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></span></button>
 </aside>
-<div class="bottom-tools"><div class="controls"><button id="zoom-in" aria-label="Приблизить" title="Приблизить">＋</button><button id="zoom-out" aria-label="Отдалить" title="Отдалить">−</button><button id="reset" aria-label="Сбросить вид" title="Сбросить вид">⟲</button><button id="rotate" aria-label="Автовращение" title="Автовращение">▶</button></div><p><strong id="hint">Перетаскивайте, чтобы вращать</strong><span> · </span><span>Масштаб — прокрутка / щипок</span></p></div>
+<div class="bottom-tools"><div class="controls"><button id="zoom-in" aria-label="Приблизить" title="Приблизить">＋</button><button id="zoom-out" aria-label="Отдалить" title="Отдалить">−</button><button id="reset" aria-label="Сбросить вид" title="Сбросить вид"><svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11a8 8 0 1 1 2.4 6M4 5v6h6"/></svg></button><button id="rotate" aria-label="Автовращение" title="Автовращение">▶</button></div><p><strong id="hint">Перетаскивайте, чтобы вращать</strong><span> · </span><span>Масштаб — прокрутка / щипок</span></p></div>
 <div id="webgl-error" hidden>3D-графика недоступна на этом устройстве. Проверьте поддержку WebGL в браузере.</div>
 </main>
 <footer><span>© 2026 VYBE TOWER</span><span>Визуальный концепт · Не является реальным объектом продажи</span><span>DESIGNED BY <b>NEXORA</b></span></footer>
 </div>
 <div id="toast" role="status"></div>
-<script src="./scene-v4.js"></script><script src="./app.js"></script>
+<script src="./scene-v4.js"></script><script src="./app.js?v=2"></script>
 </body></html>

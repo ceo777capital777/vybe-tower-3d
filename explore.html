@@ -8,6 +8,7 @@
 <title>Burj Al Waha — Виртуальный тур</title>
 <link rel="preload" href="visual-tower.webp?v=2" as="image">
 <link rel="stylesheet" href="cinematic.css?v=4">
+<link rel="stylesheet" href="direction-icons.css?v=1">
 </head>
 <body>
 <main id="experience" class="experience" data-mode="tower">
@@ -21,16 +22,16 @@
       <button data-nav="lobby" aria-pressed="false">Lobby</button>
       <button data-nav="arrival" aria-pressed="false">Arrival</button>
     </nav>
-    <a class="book walk-link" id="walk-link" href="walk.html">Прогулка 360° ↗</a>
+    <a class="book walk-link" id="walk-link" href="walk.html">Прогулка 360° <svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M9 5h10v10"/></svg></a>
   </header>
   <section class="scene" id="scene" aria-label="Architectural view">
     <img id="scene-image" class="scene-image" src="visual-tower.webp?v=2" alt="Burj Al Waha exterior overlooking Dubai at sunset" draggable="false">
     <img id="night-image" class="scene-image" alt="" aria-hidden="true" draggable="false">
     <video id="transition" class="transition" muted playsinline preload="none" aria-hidden="true"></video>
     <div class="scene-vignette" aria-hidden="true"></div>
-    <button class="tower-hit" id="tower-hit" aria-label="Смотреть резиденции"><span>Смотреть резиденции <i>↗</i></span></button>
+    <button class="tower-hit" id="tower-hit" aria-label="Смотреть резиденции"><span>Смотреть резиденции <i><svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M9 5h10v10"/></svg></i></span></button>
     <div class="floor-select" id="floor-select" hidden>
-      <button type="button" class="floor-toggle" id="floor-toggle" aria-expanded="false" aria-controls="floor-menu"><span>Выбрать пространство</span><strong id="floor-value">11B⌄</strong></button>
+      <button type="button" class="floor-toggle" id="floor-toggle" aria-expanded="false" aria-controls="floor-menu"><span>Выбрать пространство</span><strong id="floor-value">11B<svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></strong></button>
       <div id="floor-menu" class="floor-menu" hidden>
         <span class="menu-caption">PRIVATE RESIDENCES</span>
         <button data-unit="5A"><span>5A · The Garden</span><small>5</small></button>
@@ -54,9 +55,9 @@
         <div class="time-pill"><button id="sun" aria-label="День">☀</button><input id="daylight" type="range" min="0" max="100" value="0" aria-label="Время суток"><button id="moon" aria-label="Ночь">☾</button></div>
       </div>
     </div>
-    <div class="tower-bottom" id="tower-bottom"><button id="explore" class="quiet-action">Смотреть резиденции <span>↗</span></button></div>
+    <div class="tower-bottom" id="tower-bottom"><button id="explore" class="quiet-action">Смотреть резиденции <span><svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M9 5h10v10"/></svg></span></button></div>
   </div>
-  <footer><a class="footer-btn" href="index.html#residences">← Каталог</a><button id="reset-view" class="footer-btn">Обзор здания</button><a href="index.html#about">Об объекте ↗</a></footer>
+  <footer><a class="footer-btn" href="index.html#residences"><svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg> Каталог</a><button id="reset-view" class="footer-btn">Обзор здания</button><a href="index.html#about">Об объекте <svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M9 5h10v10"/></svg></a></footer>
 </main>
 <dialog id="room-dialog" class="room-dialog" aria-labelledby="room-title">
   <div class="room-photo" id="room-photo">
@@ -64,11 +65,11 @@
     <img id="room-alt" alt="" draggable="false" aria-hidden="true">
     <div class="compass" aria-hidden="true"><div class="compass-disc" id="compass-disc"><span></span></div><div><b id="angle">90°</b><small>СМЕНИТЬ РАКУРС</small></div></div>
     <button class="close" id="room-close" aria-label="Закрыть комнату">×</button>
-    <button class="angle-arrow previous" id="angle-prev" aria-label="Предыдущий ракурс">‹</button><button class="angle-arrow next" id="angle-next" aria-label="Следующий ракурс">›</button>
+    <button class="angle-arrow previous" id="angle-prev" aria-label="Предыдущий ракурс"><svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button><button class="angle-arrow next" id="angle-next" aria-label="Следующий ракурс"><svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
     <span class="photo-caption" id="photo-caption" hidden>Деталь планировки</span>
   </div>
   <div class="room-footer"><div><div id="room-kicker" class="micro"></div><div class="room-line"><h2 id="room-title"></h2><p id="room-description"></p></div></div><button class="book" data-book>Запрос на просмотр</button></div>
-  <div class="room-navigation"><button id="prev-room">← Предыдущая зона</button><span id="room-counter"></span><button id="next-room">Следующая зона →</button></div>
+  <div class="room-navigation"><button id="prev-room"><svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg> Предыдущая зона</button><span id="room-counter"></span><button id="next-room">Следующая зона <svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
 </dialog>
 <dialog id="book-dialog" class="book-dialog" aria-labelledby="book-title">
   <button class="close" id="book-close" aria-label="Закрыть запрос">×</button>
@@ -76,6 +77,6 @@
   <p>Это визуальный концепт. Сохраните параметры просмотра для обсуждения. Данные не отправляются.</p>
   <form id="book-form"><label>Имя<input name="name" required autocomplete="name" placeholder="Ваше имя"></label><label>Контакт<input name="contact" required placeholder="Телефон или email"></label><label>Формат просмотра<select name="viewing"><option>Личный просмотр</option><option>Онлайн-презентация</option></select></label><div class="booking-summary" id="booking-summary"></div><button class="book" type="submit">Сохранить параметры</button></form>
 </dialog>
-<script src="tour.js?v=2" defer></script>
+<script src="tour.js?v=3" defer></script>
 </body>
 </html>

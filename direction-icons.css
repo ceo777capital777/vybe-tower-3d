@@ -1,0 +1,14 @@
+/* Unified, device-independent direction icons. No emoji fonts or external assets. */
+.direction-icon{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.18em;flex:none;pointer-events:none;color:inherit}
+.button .direction-icon,.header-cta .direction-icon,.text-link .direction-icon{width:18px;height:18px}
+.floor-catalog i .direction-icon{width:15px;height:15px}
+.card-bottom .direction-icon{width:19px;height:19px}
+.hotspot-indicator .direction-icon,.next-arrow .direction-icon,.exit .direction-icon{width:21px;height:21px}
+.angle-arrow .direction-icon,.look-controls .direction-icon{width:20px;height:20px}
+.floor-toggle strong .direction-icon{margin-left:3px}
+.joystick-mark .direction-icon{width:11px;height:11px}
+@media(max-width:600px){
+ .button .direction-icon,.header-cta .direction-icon,.text-link .direction-icon{width:16px;height:16px}
+ .floor-catalog i .direction-icon{width:12px;height:12px}
+ .hotspot-indicator .direction-icon,.next-arrow .direction-icon,.exit .direction-icon{width:18px;height:18px}
+}

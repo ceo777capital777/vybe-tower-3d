@@ -4,12 +4,13 @@
 <meta name="theme-color" content="#201d17"><meta name="description" content="Burj Al Waha — виртуальная прогулка по резиденциям и лобби.">
 <title>Burj Al Waha — Виртуальная прогулка</title>
 <link rel="stylesheet" href="pano-minimal.css?v=1">
+<link rel="stylesheet" href="direction-icons.css?v=1">
 </head><body>
 <main id="view" aria-label="Виртуальная прогулка">
 <canvas id="pano-canvas" tabindex="0" aria-label="Панорама помещения. Проведите по экрану или используйте клавиши со стрелками."></canvas>
 <div class="vignette" aria-hidden="true"></div>
 <header class="tour-header">
-<a class="exit" href="index.html" aria-label="Вернуться на главную"><span aria-hidden="true">←</span><span class="brand">BURJ AL WAHA</span></a>
+<a class="exit" href="index.html" aria-label="Вернуться на главную"><span aria-hidden="true"><svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg></span><span class="brand">BURJ AL WAHA</span></a>
 <label class="floor-control"><span>Этаж</span><select id="floor-select" aria-label="Выберите этаж"></select></label>
 </header>
 <div id="hotspots" aria-label="Переходы между помещениями"></div>
@@ -17,9 +18,9 @@
 <div id="scene-tip" class="scene-tip" role="status"></div>
 <div class="tour-footer">
 <div class="room-title"><span id="floor-label"></span><h1 id="room-name">Панорамный салон</h1></div>
-<button id="next-room" class="next-room" aria-label="Пройти дальше"><span id="next-label">Дальше</span><span class="next-arrow" aria-hidden="true">→</span></button>
+<button id="next-room" class="next-room" aria-label="Пройти дальше"><span id="next-label">Дальше</span><span class="next-arrow" aria-hidden="true"><svg class="direction-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span></button>
 </div>
 <p class="gesture-hint" id="gesture-hint">Проведите по экрану, чтобы осмотреться</p>
 </main>
-<script src="walk-world.js?v=1"></script><script src="pano-render.js?v=2"></script><script src="pano-minimal.js?v=1"></script>
+<script src="walk-world.js?v=1"></script><script src="pano-render.js?v=2"></script><script src="pano-minimal.js?v=2"></script>
 </body></html>
